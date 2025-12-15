@@ -2,24 +2,32 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Anuario 2025 - El Juego de las Cartas</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Anuario 2025</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
+        /* Prevenir scroll y rebote en iOS */
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            touch-action: none;
             font-family: 'Inter', sans-serif;
-            background-color: #f3f4f6;
-            overflow: hidden; /* No scroll */
         }
 
-        /* --- ESTILOS DEL DADO 3D --- */
+        /* --- DADO 3D (Responsive) --- */
         .scene {
-            width: 100px;
-            height: 100px;
             perspective: 600px;
-            margin: 0 auto;
             cursor: pointer;
+            /* Móvil: más pequeño */
+            width: 60px;
+            height: 60px;
+        }
+
+        /* Desktop: tamaño original */
+        @media (min-width: 768px) {
+            .scene { width: 100px; height: 100px; }
         }
 
         .cube {
@@ -27,137 +35,113 @@
             height: 100%;
             position: relative;
             transform-style: preserve-3d;
-            transform: translateZ(-50px);
+            transform: translateZ(-30px); /* Ajuste Z para móvil */
             transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
         }
-
-        .cube.rolling {
-            animation: spin 0.5s linear infinite;
+        @media (min-width: 768px) {
+            .cube { transform: translateZ(-50px); }
         }
+
+        .cube.rolling { animation: spin 0.5s linear infinite; }
 
         .cube__face {
             position: absolute;
-            width: 100px;
-            height: 100px;
+            width: 100%; /* Ajuste fluido */
+            height: 100%;
             border: 2px solid #1e293b;
             background: white;
-            line-height: 100px;
-            font-size: 12px;
-            font-weight: 800;
-            color: #1e293b;
-            text-align: center;
-            text-transform: uppercase;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
             display: flex;
             align-items: center;
             justify-content: center;
-            backface-visibility: hidden; /* Ocultar caras traseras para limpieza */
-            border-radius: 8px; /* Bordes ligeramente redondeados */
+            font-weight: 800;
+            color: #1e293b;
+            text-transform: uppercase;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+            border-radius: 8px;
+            font-size: 8px; /* Texto más pequeño en móvil */
+        }
+        
+        @media (min-width: 768px) {
+            .cube__face { font-size: 12px; }
         }
 
-        /* Posicionamiento de las caras */
-        .cube__face--front  { transform: rotateY(  0deg) translateZ(50px); }
-        .cube__face--right  { transform: rotateY( 90deg) translateZ(50px); }
-        .cube__face--back   { transform: rotateY(180deg) translateZ(50px); }
-        .cube__face--left   { transform: rotateY(-90deg) translateZ(50px); }
-        .cube__face--top    { transform: rotateX( 90deg) translateZ(50px); }
-        .cube__face--bottom { transform: rotateX(-90deg) translateZ(50px); }
+        /* Posiciones dinámicas según el tamaño del padre */
+        .cube__face--front  { transform: rotateY(  0deg) translateZ(30px); }
+        .cube__face--right  { transform: rotateY( 90deg) translateZ(30px); }
+        .cube__face--back   { transform: rotateY(180deg) translateZ(30px); }
+        .cube__face--left   { transform: rotateY(-90deg) translateZ(30px); }
+        .cube__face--top    { transform: rotateX( 90deg) translateZ(30px); }
+        .cube__face--bottom { transform: rotateX(-90deg) translateZ(30px); }
+
+        @media (min-width: 768px) {
+            .cube__face--front  { transform: rotateY(  0deg) translateZ(50px); }
+            .cube__face--right  { transform: rotateY( 90deg) translateZ(50px); }
+            .cube__face--back   { transform: rotateY(180deg) translateZ(50px); }
+            .cube__face--left   { transform: rotateY(-90deg) translateZ(50px); }
+            .cube__face--top    { transform: rotateX( 90deg) translateZ(50px); }
+            .cube__face--bottom { transform: rotateX(-90deg) translateZ(50px); }
+        }
 
         @keyframes spin {
             0% { transform: rotateX(0deg) rotateY(0deg); }
             100% { transform: rotateX(360deg) rotateY(360deg); }
         }
 
-        /* --- ESTILOS DE CARTAS (Mazos) --- */
+        /* --- CARTAS (Mazos Compactos) --- */
         .card-stack {
-            transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.3s ease;
-            cursor: pointer;
+            transition: transform 0.2s ease;
             position: relative;
-            transform-style: preserve-3d;
+            /* Sombra sutil */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
+        
+        .card-stack:active { transform: scale(0.95); } /* Feedback táctil */
 
-        .card-stack::before, .card-stack::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            border-radius: 1rem;
-            opacity: 0.5;
-            z-index: -1;
-            transition: transform 0.3s ease;
-            border: 1px solid rgba(255,255,255,0.2);
+        /* Capas de cartas */
+        .card-stack::before {
+            content: ''; position: absolute; top: 4px; left: 4px; right: -4px; bottom: -4px;
+            border-radius: inherit; z-index: -1; opacity: 0.6;
         }
 
         /* Pila Azul */
-        .stack-blue { background: linear-gradient(135deg, #1e3a8a, #2563eb); box-shadow: 0 10px 20px rgba(30, 58, 138, 0.3); }
-        .stack-blue::before { background: #2563eb; transform: rotate(-3deg); }
-        .stack-blue::after { background: #60a5fa; transform: rotate(-6deg); }
-        .stack-blue:hover { transform: translateY(-5px); }
-        .stack-blue:hover::before { transform: rotate(-5deg) translate(-2px, 2px); }
-        .stack-blue:hover::after { transform: rotate(-8deg) translate(-4px, 4px); }
+        .stack-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+        .stack-blue::before { background: #60a5fa; }
 
         /* Pila Verde */
-        .stack-green { background: linear-gradient(135deg, #064e3b, #059669); box-shadow: 0 10px 20px rgba(6, 78, 59, 0.3); }
-        .stack-green::before { background: #059669; transform: rotate(3deg); }
-        .stack-green::after { background: #34d399; transform: rotate(6deg); }
-        .stack-green:hover { transform: translateY(-5px); }
-        .stack-green:hover::before { transform: rotate(5deg) translate(2px, 2px); }
-        .stack-green:hover::after { transform: rotate(8deg) translate(4px, 4px); }
+        .stack-green { background: linear-gradient(135deg, #059669, #047857); }
+        .stack-green::before { background: #34d399; }
 
-        /* --- MODAL CARTA (Estilo TCG) --- */
+        /* --- MODAL --- */
         .trading-card {
             background: #fff;
-            border-radius: 18px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            position: relative;
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
             overflow: hidden;
-            border: 8px solid #f8fafc; /* Marco blanco */
-            outline: 1px solid #e2e8f0; /* Borde sutil externo */
-        }
-        
-        .trading-card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0; height: 6px;
-            background: currentColor; /* Toma el color del texto del padre */
-            z-index: 10;
+            border: 4px solid #f1f5f9;
         }
 
-        /* Animación de entrada de la carta */
-        .card-reveal {
-            animation: flipIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        @keyframes flipIn {
-            0% { opacity: 0; transform: perspective(1000px) rotateY(90deg) scale(0.8); }
-            100% { opacity: 1; transform: perspective(1000px) rotateY(0deg) scale(1); }
-        }
-
-        /* Botón cerrar */
-        .close-btn:hover { transform: rotate(90deg); }
+        .card-reveal { animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+        @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
     </style>
 </head>
-<body class="h-screen w-screen flex flex-col text-slate-800 bg-slate-50 relative selection:bg-blue-100 overflow-hidden">
+<body class="bg-slate-50 text-slate-800 flex flex-col h-full w-full">
 
-    <!-- Header Fijo -->
-    <header class="w-full pt-6 pb-2 text-center z-10 flex flex-col items-center">
-        <h1 class="text-3xl md:text-5xl font-extrabold tracking-tight text-slate-900 mb-2">
-            Anuario <span class="text-blue-600">2025</span>
-        </h1>
-        
-        <!-- Instructivo Breve -->
-        <div class="flex items-center gap-2 text-xs md:text-sm text-slate-500 bg-white px-4 py-2 rounded-full border border-slate-200 shadow-sm mb-6">
-            <span class="flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">1</span>
-            <span>Toca el dado</span>
-            <span class="text-slate-300">|</span>
-            <span class="flex items-center justify-center w-5 h-5 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">2</span>
-            <span>Elige un mazo</span>
+    <!-- Header Compacto -->
+    <header class="flex-none pt-4 pb-2 px-6 flex justify-between items-center z-20">
+        <div>
+            <h1 class="text-2xl font-black text-slate-900 leading-none">Anuario <span class="text-blue-600">2025</span></h1>
+            <p class="text-[10px] text-slate-400 font-mono mt-1 uppercase tracking-widest">Tap the Dice &bull; Choose a Deck</p>
         </div>
+        
+        <!-- Botón de Ayuda (Sustituye al instructivo largo) -->
+        <button onclick="toggleHelp()" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 font-bold text-sm flex items-center justify-center hover:bg-white hover:shadow-sm">
+            ?
+        </button>
+    </header>
 
-        <!-- DADO 3D DE CATEGORÍAS -->
-        <div class="scene" onclick="rollDice()">
+    <!-- Área Central (Dado) -->
+    <div class="flex-none py-2 flex flex-col items-center justify-center z-10 relative">
+        <div class="scene mb-2" onclick="rollDice()">
             <div class="cube" id="categoryCube">
                 <div class="cube__face cube__face--front">Todas</div>
                 <div class="cube__face cube__face--back">Tecno</div>
@@ -167,316 +151,257 @@
                 <div class="cube__face cube__face--bottom">Deportes</div>
             </div>
         </div>
-        <p class="mt-2 text-[10px] uppercase tracking-widest text-slate-400 font-bold">Categoría Actual</p>
+        <div id="category-label" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-white/50 px-3 py-1 rounded-full backdrop-blur-sm transition-all">
+            Categoría: Todas
+        </div>
+    </div>
 
-    </header>
-
-    <!-- Tablero de Juego -->
-    <main class="flex-1 flex flex-col md:flex-row items-center justify-center gap-8 md:gap-24 p-6 relative z-0">
+    <!-- Área Principal (Mazos Lado a Lado) -->
+    <main class="flex-1 flex items-center justify-center gap-4 px-4 pb-6 w-full max-w-4xl mx-auto">
         
-        <!-- Mazo Azul: El Pasado -->
-        <div class="flex flex-col items-center group relative">
-            <div class="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-blue-600 font-bold text-sm tracking-widest uppercase">
-                2025
-            </div>
-            <div id="deck-blue" onclick="drawCard('2025')" class="card-stack stack-blue w-56 h-72 md:w-64 md:h-80 rounded-2xl flex items-center justify-center text-white p-6 relative transition-all">
-                <div class="text-center pointer-events-none">
-                    <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                    </div>
-                    <p class="text-lg font-bold tracking-tight">EL PASADO</p>
-                    <p class="text-xs mt-1 font-medium opacity-80 uppercase tracking-wider count-2025">Todas: 15</p>
+        <!-- Mazo Pasado -->
+        <div class="flex-1 h-full max-h-[60vh] flex flex-col">
+            <div id="deck-blue" onclick="drawCard('2025')" class="card-stack stack-blue flex-1 w-full rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
+                <div class="w-8 h-8 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
+                    <svg class="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
+                <span class="text-sm md:text-xl font-bold tracking-tight">PASADO</span>
+                <span class="text-[10px] opacity-75 mt-1 count-2025">15 Cartas</span>
             </div>
-            <p class="mt-4 text-sm font-medium text-slate-400 group-hover:text-blue-600 transition-colors">Toca para repasar</p>
+            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium tracking-wide">AÑO 2025</p>
         </div>
 
-        <!-- Divisor Visual -->
-        <div class="hidden md:block w-px h-32 bg-slate-200"></div>
-
-        <!-- Mazo Verde: El Futuro -->
-        <div class="flex flex-col items-center group relative">
-            <div class="absolute -top-10 opacity-0 group-hover:opacity-100 transition-opacity duration-300 text-emerald-600 font-bold text-sm tracking-widest uppercase">
-                2026
-            </div>
-            <div id="deck-green" onclick="drawCard('2026')" class="card-stack stack-green w-56 h-72 md:w-64 md:h-80 rounded-2xl flex items-center justify-center text-white p-6 relative transition-all">
-                <div class="text-center pointer-events-none">
-                    <div class="w-12 h-12 mx-auto mb-3 rounded-full bg-white/20 flex items-center justify-center backdrop-blur-sm">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
-                        </svg>
-                    </div>
-                    <p class="text-lg font-bold tracking-tight">EL FUTURO</p>
-                    <p class="text-xs mt-1 font-medium opacity-80 uppercase tracking-wider count-2026">Todas: 15</p>
+        <!-- Mazo Futuro -->
+        <div class="flex-1 h-full max-h-[60vh] flex flex-col">
+            <div id="deck-green" onclick="drawCard('2026')" class="card-stack stack-green flex-1 w-full rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
+                <div class="w-8 h-8 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
+                    <svg class="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
+                <span class="text-sm md:text-xl font-bold tracking-tight">FUTURO</span>
+                <span class="text-[10px] opacity-75 mt-1 count-2026">15 Cartas</span>
             </div>
-             <p class="mt-4 text-sm font-medium text-slate-400 group-hover:text-emerald-600 transition-colors">Toca para predecir</p>
+            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium tracking-wide">AÑO 2026</p>
         </div>
 
     </main>
 
-    <!-- Overlay de Carta Seleccionada (Modal) -->
-    <div id="card-overlay" class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center hidden opacity-0 transition-opacity duration-300 p-4">
+    <!-- Modal de Ayuda -->
+    <div id="help-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-6 backdrop-blur-sm" onclick="toggleHelp()">
+        <div class="bg-white rounded-2xl p-6 max-w-xs text-center shadow-2xl">
+            <h3 class="font-bold text-lg mb-2">¿Cómo jugar?</h3>
+            <ol class="text-left text-sm text-slate-600 space-y-2 mb-4 list-decimal pl-4">
+                <li>Toca el <strong>Dado</strong> para sortear una categoría (Tecnología, Deportes, etc).</li>
+                <li>Elige el mazo <strong>Azul</strong> para ver qué pasó en 2025.</li>
+                <li>Elige el mazo <strong>Verde</strong> para ver predicciones de 2026.</li>
+            </ol>
+            <button class="bg-slate-900 text-white px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest">¡Entendido!</button>
+        </div>
+    </div>
+
+    <!-- Overlay de Carta (Full Screen en Móvil) -->
+    <div id="card-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-40 hidden flex items-center justify-center p-4 transition-opacity duration-200 opacity-0">
         
-        <!-- Carta Activa (Estilo TCG) -->
-        <div id="active-card" class="trading-card w-full max-w-[340px] md:max-w-[380px] hidden text-slate-800 font-sans">
-            
-            <!-- Header de la Carta -->
-            <div class="p-6 pb-2 flex justify-between items-start">
-                <div class="flex flex-col">
-                    <span id="card-year" class="text-[10px] font-mono text-slate-400 uppercase tracking-widest mb-1">AÑO 2025</span>
-                    <span id="card-tag" class="text-xs font-bold uppercase tracking-wider text-blue-600">TECNOLOGÍA</span>
-                </div>
-                <button onclick="closeCard()" class="close-btn text-slate-300 hover:text-slate-800 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                </button>
+        <div id="active-card" class="trading-card w-full max-w-sm bg-white relative flex flex-col hidden">
+            <!-- Botón Cerrar Flotante -->
+            <button onclick="closeCard()" class="absolute top-3 right-3 p-2 bg-slate-100 rounded-full hover:bg-slate-200 z-10">
+                <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+            </button>
+
+            <!-- Header Carta -->
+            <div class="px-6 pt-8 pb-0 text-center">
+                <span id="card-year" class="text-[10px] font-mono text-slate-400 uppercase tracking-widest block mb-1">AÑO 2025</span>
+                <span id="card-tag" class="inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600">TECNOLOGÍA</span>
             </div>
 
-            <!-- Cuerpo de la Carta -->
-            <div class="px-8 py-4 text-center">
-                <!-- Icono/Ilustración Minimalista -->
-                <div id="card-icon-container" class="w-20 h-20 mx-auto bg-slate-50 rounded-full flex items-center justify-center mb-6 shadow-inner text-3xl">
-                    🤖
-                </div>
-
-                <!-- TITULO (SIN SERIF AHORA) -->
-                <h2 id="card-title" class="text-2xl font-black text-slate-900 leading-tight mb-4">
-                    Título de la Carta
+            <!-- Contenido -->
+            <div class="p-6 text-center flex-1 flex flex-col justify-center items-center">
+                <div id="card-icon-container" class="text-4xl mb-4 grayscale hover:grayscale-0 transition-all duration-500 transform hover:scale-110">🤖</div>
+                
+                <h2 id="card-title" class="text-xl md:text-2xl font-black text-slate-900 leading-tight mb-4">
+                    Título Carta
                 </h2>
                 
-                <div class="w-full h-px bg-slate-100 mb-4 mx-auto"></div>
+                <div class="w-16 h-1 bg-slate-100 mb-4 rounded-full"></div>
 
-                <p id="card-desc" class="text-slate-600 text-sm md:text-base leading-relaxed font-medium">
-                    Descripción breve del evento.
+                <p id="card-desc" class="text-slate-600 text-sm leading-relaxed font-medium">
+                    Descripción breve.
                 </p>
             </div>
 
-            <!-- Footer de la Carta -->
-            <div class="bg-slate-50 p-4 mt-6 border-t border-slate-100 flex justify-between items-center">
-                <div class="flex items-center gap-1">
-                    <div class="w-2 h-2 rounded-full bg-slate-300"></div>
-                    <span class="text-[10px] text-slate-400 font-mono tracking-tighter uppercase">Anuario Series</span>
-                </div>
-                <a href="#" class="group px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-bold transition-all hover:bg-blue-600 flex items-center gap-2" id="card-link">
-                    Leer Más
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
+            <!-- Footer -->
+            <div class="bg-slate-50 p-4 border-t border-slate-100 text-center">
+                <a href="#" id="card-link" class="inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide">
+                    Leer más
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                 </a>
             </div>
         </div>
     </div>
 
-    <!-- Script de Lógica -->
+    <!-- Lógica (Data + UI) -->
     <script>
-        // --- DATOS NORMALIZADOS ---
-        // Categorías válidas: Tecnología, Sociedad, Economía, Política, Deportes
-        
+        // Datos (Mismos datos)
         const data2025 = [
-            { id: 1, category: "Tecnología", icon: "🤖", title: "IA Generativa Sensible", desc: "La primera IA capaz de interpretar emociones humanas en tiempo real fue lanzada al público.", linkColor: "text-blue-600" },
-            { id: 2, category: "Tecnología", icon: "🌑", title: "Base Lunar Alpha", desc: "SpaceX completó la estructura principal de la primera base habitada en la Luna.", linkColor: "text-blue-600" },
-            { id: 3, category: "Economía", icon: "💳", title: "El Fin del Efectivo", desc: "Suecia y Noruega son oficialmente las primeras naciones 100% libres de dinero físico.", linkColor: "text-blue-600" },
-            { id: 4, category: "Sociedad", icon: "💉", title: "Vacuna Universal", desc: "Se aprobó la vacuna pan-coronavirus, efectiva contra todas las variantes conocidas.", linkColor: "text-blue-600" },
-            { id: 5, category: "Sociedad", icon: "🎬", title: "Cine Inmersivo", desc: "La primera película de realidad mixta ganó el Oscar, permitiendo caminar dentro de la escena.", linkColor: "text-blue-600" },
-            { id: 6, category: "Sociedad", icon: "⚡", title: "Récord Verde", desc: "La energía renovable superó a los combustibles fósiles en la producción global por un mes.", linkColor: "text-blue-600" },
-            { id: 7, category: "Tecnología", icon: "🚄", title: "Hyperloop Europeo", desc: "Inaugurado el tramo Madrid-París, reduciendo el viaje a 90 minutos.", linkColor: "text-blue-600" },
-            { id: 8, category: "Economía", icon: "📅", title: "Semana de 4 Días", desc: "La UE estandarizó la semana laboral de 32 horas para grandes empresas.", linkColor: "text-blue-600" },
-            { id: 9, category: "Tecnología", icon: "⚛️", title: "Fusión Neta", desc: "El reactor ITER logró mantener ganancia de energía durante 24 horas continuas.", linkColor: "text-blue-600" },
-            { id: 10, category: "Deportes", icon: "🎮", title: "Olimpiadas Híbridas", desc: "Los e-sports debutaron como disciplina de medalla oficial en los Juegos Olímpicos.", linkColor: "text-blue-600" },
-            { id: 11, category: "Sociedad", icon: "🎨", title: "Arte Holográfico", desc: "Los museos empezaron a reemplazar obras frágiles con réplicas de luz sólida.", linkColor: "text-blue-600" },
-            { id: 12, category: "Política", icon: "🗳️", title: "Voto Blockchain", desc: "Tres países implementaron elecciones nacionales seguras vía blockchain.", linkColor: "text-blue-600" },
-            { id: 13, category: "Tecnología", icon: "🧬", title: "Clonación Exitosa", desc: "Científicos lograron clonar un ejemplar sano de Tigre de Tasmania.", linkColor: "text-blue-600" },
-            { id: 14, category: "Sociedad", icon: "🏙️", title: "Ciudades Esponja", desc: "Singapur completó su transformación para absorber el 90% del agua de lluvia.", linkColor: "text-blue-600" },
-            { id: 15, category: "Tecnología", icon: "🌐", title: "Web 4.0", desc: "Se estableció el protocolo de 'Internet Táctil' para transmitir sensaciones físicas.", linkColor: "text-blue-600" }
+            { category: "Tecnología", icon: "🤖", title: "IA Sensible", desc: "La primera IA capaz de interpretar emociones humanas en tiempo real fue lanzada al público." },
+            { category: "Tecnología", icon: "🌑", title: "Base Lunar", desc: "SpaceX completó la estructura principal de la primera base habitada en la Luna." },
+            { category: "Economía", icon: "💳", title: "Fin del Efectivo", desc: "Suecia y Noruega son oficialmente las primeras naciones 100% libres de dinero físico." },
+            { category: "Sociedad", icon: "💉", title: "Vacuna Universal", desc: "Se aprobó la vacuna pan-coronavirus, efectiva contra todas las variantes." },
+            { category: "Sociedad", icon: "🎬", title: "Cine Inmersivo", desc: "La primera película de realidad mixta ganó el Oscar." },
+            { category: "Sociedad", icon: "⚡", title: "Récord Verde", desc: "La energía renovable superó a los combustibles fósiles globalmente por un mes." },
+            { category: "Tecnología", icon: "🚄", title: "Hyperloop", desc: "Inaugurado el tramo Madrid-París, reduciendo el viaje a 90 minutos." },
+            { category: "Economía", icon: "📅", title: "Semana 4 Días", desc: "La UE estandarizó la semana laboral de 32 horas para grandes empresas." },
+            { category: "Tecnología", icon: "⚛️", title: "Fusión Neta", desc: "El reactor ITER logró mantener ganancia de energía durante 24 horas." },
+            { category: "Deportes", icon: "🎮", title: "Olimpiadas Híbridas", desc: "Los e-sports debutaron como disciplina de medalla oficial en los JJ.OO." },
+            { category: "Sociedad", icon: "🎨", title: "Arte Holográfico", desc: "Museos reemplazan obras frágiles con réplicas de luz sólida." },
+            { category: "Política", icon: "🗳️", title: "Voto Blockchain", desc: "Tres países implementaron elecciones nacionales seguras vía blockchain." },
+            { category: "Tecnología", icon: "🧬", title: "Clonación", desc: "Científicos lograron clonar un ejemplar sano de Tigre de Tasmania." },
+            { category: "Sociedad", icon: "🏙️", title: "Ciudades Esponja", desc: "Singapur absorbe el 90% del agua de lluvia con nueva infraestructura." },
+            { category: "Tecnología", icon: "🌐", title: "Web 4.0", desc: "Se estableció el protocolo de 'Internet Táctil' para transmitir tacto." }
         ];
 
         const data2026 = [
-            { id: 1, category: "Tecnología", icon: "👓", title: "Lentes AR Masivos", desc: "Apple reemplazará el smartphone por gafas AR como dispositivo principal.", linkColor: "text-emerald-600" },
-            { id: 2, category: "Sociedad", icon: "🌲", title: "Rascacielos de Madera", desc: "Se aprobará el primer edificio de 100 pisos de madera tratada sostenible.", linkColor: "text-emerald-600" },
-            { id: 3, category: "Economía", icon: "🥩", title: "Carne Cultivada", desc: "La carne de laboratorio alcanzará paridad de precio con la tradicional.", linkColor: "text-emerald-600" },
-            { id: 4, category: "Economía", icon: "🏨", title: "Hoteles Orbitales", desc: "Reservas abiertas para el primer hotel de lujo en órbita baja.", linkColor: "text-emerald-600" },
-            { id: 5, category: "Tecnología", icon: "🩸", title: "Nanobots Médicos", desc: "Ensayos clínicos de nanorobots que limpian arterias autónomamente.", linkColor: "text-emerald-600" },
-            { id: 6, category: "Sociedad", icon: "🎓", title: "Aulas Holográficas", desc: "Profesores holográficos impartirán clases simultáneas en 5 continentes.", linkColor: "text-emerald-600" },
-            { id: 7, category: "Sociedad", icon: "🌊", title: "Océanos Limpios", desc: "La Gran Mancha de Basura del Pacífico se reducirá oficialmente en un 50%.", linkColor: "text-emerald-600" },
-            { id: 8, category: "Política", icon: "🤖", title: "Derechos Robots", desc: "La ONU debatirá derechos éticos para inteligencias sintientes.", linkColor: "text-emerald-600" },
-            { id: 9, category: "Sociedad", icon: "👗", title: "Ropa Digital", desc: "Ropa con pantallas flexibles será la tendencia n.º 1 en moda.", linkColor: "text-emerald-600" },
-            { id: 10, category: "Economía", icon: "🧠", title: "Fin de Pantallas", desc: "Interfaces neuronales reemplazarán teclados en trabajos de alto rendimiento.", linkColor: "text-emerald-600" },
-            { id: 11, category: "Tecnología", icon: "🔋", title: "Baterías Sólidas", desc: "Vehículos eléctricos duplicarán su autonomía a 2000km.", linkColor: "text-emerald-600" },
-            { id: 12, category: "Sociedad", icon: "🥘", title: "Cena Impresa", desc: "Electrodomésticos que imprimen comida molecular llegarán a hogares de lujo.", linkColor: "text-emerald-600" },
-            { id: 13, category: "Economía", icon: "💰", title: "Moneda Mundial", desc: "Propuesta de moneda digital global respaldada por reservas de energía.", linkColor: "text-emerald-600" },
-            { id: 14, category: "Sociedad", icon: "🕵️", title: "Privacidad Total", desc: "Una red social 'oscura' e irrastreable superará a las tradicionales.", linkColor: "text-emerald-600" },
-            { id: 15, category: "Tecnología", icon: "☀️", title: "Escudo Solar", desc: "Lanzamiento de escudo experimental para reducir temperatura global.", linkColor: "text-emerald-600" }
+            { category: "Tecnología", icon: "👓", title: "Lentes AR", desc: "Las gafas AR reemplazan al smartphone como dispositivo principal." },
+            { category: "Sociedad", icon: "🌲", title: "Rascacielos Madera", desc: "Se construye el primer edificio de 100 pisos de madera sostenible." },
+            { category: "Economía", icon: "🥩", title: "Carne Cultivada", desc: "La carne de laboratorio alcanza el mismo precio que la tradicional." },
+            { category: "Economía", icon: "🏨", title: "Hoteles Orbitales", desc: "Reservas abiertas para el primer hotel de lujo en órbita." },
+            { category: "Tecnología", icon: "🩸", title: "Nanobots", desc: "Ensayos clínicos de nanorobots que limpian arterias autónomamente." },
+            { category: "Sociedad", icon: "🎓", title: "Profe Holograma", desc: "Clases simultáneas en 5 continentes vía holograma." },
+            { category: "Sociedad", icon: "🌊", title: "Océanos Limpios", desc: "La mancha de basura del Pacífico se reduce en un 50%." },
+            { category: "Política", icon: "🤖", title: "Derechos Robots", desc: "La ONU debate derechos éticos para inteligencias sintientes." },
+            { category: "Sociedad", icon: "👗", title: "Ropa Digital", desc: "Ropa con pantallas flexibles es la tendencia n.º 1." },
+            { category: "Economía", icon: "🧠", title: "Fin Teclados", desc: "Interfaces neuronales reemplazan periféricos en trabajos high-tech." },
+            { category: "Tecnología", icon: "🔋", title: "Baterías Sólidas", desc: "Vehículos eléctricos duplican su autonomía a 2000km." },
+            { category: "Sociedad", icon: "🥘", title: "Cena Impresa", desc: "Impresoras 3D de comida molecular llegan a los hogares." },
+            { category: "Economía", icon: "💰", title: "Moneda Mundial", desc: "Propuesta de moneda digital global respaldada por energía." },
+            { category: "Sociedad", icon: "🕵️", title: "Dark Social", desc: "Una red social irrastreable supera a las tradicionales." },
+            { category: "Tecnología", icon: "☀️", title: "Escudo Solar", desc: "Escudo experimental reduce la temperatura global." }
         ];
 
-        // Estado del juego
         let currentCategory = 'Todas';
         let deckBlue = [...data2025];
         let deckGreen = [...data2026];
         let isRolling = false;
-        
-        // Elementos DOM
+
+        // UI Elements
+        const cube = document.getElementById('categoryCube');
+        const catLabel = document.getElementById('category-label');
         const overlay = document.getElementById('card-overlay');
         const activeCard = document.getElementById('active-card');
-        const cube = document.getElementById('categoryCube');
+        const helpModal = document.getElementById('help-modal');
 
-        // Mapeo del Dado (Lados -> Categorías -> Rotación)
-        // front: Todas (0,0), back: Tecno (180,0), right: Sociedad (0, -90), left: Economía (0, 90), top: Política (-90, 0), bottom: Deportes (90, 0)
         const dieFaces = [
-            { category: 'Todas',      class: 'front',  rotation: 'rotateX(0deg) rotateY(0deg)' },
-            { category: 'Tecnología', class: 'back',   rotation: 'rotateX(0deg) rotateY(-180deg)' },
-            { category: 'Sociedad',   class: 'right',  rotation: 'rotateX(0deg) rotateY(-90deg)' },
-            { category: 'Economía',   class: 'left',   rotation: 'rotateX(0deg) rotateY(90deg)' },
-            { category: 'Política',   class: 'top',    rotation: 'rotateX(-90deg) rotateY(0deg)' },
-            { category: 'Deportes',   class: 'bottom', rotation: 'rotateX(90deg) rotateY(0deg)' }
+            { category: 'Todas',      rotation: 'rotateX(0deg) rotateY(0deg)' },
+            { category: 'Tecnología', rotation: 'rotateX(0deg) rotateY(-180deg)' },
+            { category: 'Sociedad',   rotation: 'rotateX(0deg) rotateY(-90deg)' },
+            { category: 'Economía',   rotation: 'rotateX(0deg) rotateY(90deg)' },
+            { category: 'Política',   rotation: 'rotateX(-90deg) rotateY(0deg)' },
+            { category: 'Deportes',   rotation: 'rotateX(90deg) rotateY(0deg)' }
         ];
+
+        function toggleHelp() {
+            helpModal.classList.toggle('hidden');
+        }
 
         function rollDice() {
             if (isRolling) return;
             isRolling = true;
-            
-            // 1. Animación de giro loco
+            catLabel.textContent = "Lanzando...";
             cube.classList.add('rolling');
-            
-            // 2. Elegir resultado aleatorio
+
+            // Simular resultado
             const randomIndex = Math.floor(Math.random() * dieFaces.length);
             const result = dieFaces[randomIndex];
 
-            // 3. Detener y mostrar resultado después de un tiempo
             setTimeout(() => {
                 cube.classList.remove('rolling');
                 cube.style.transform = result.rotation;
                 
-                // Actualizar estado del juego
                 setTimeout(() => {
                     setCategory(result.category);
                     isRolling = false;
-                }, 1000); // Dar tiempo a que termine la transición de giro
-                
+                }, 600);
             }, 800);
         }
 
-        // Función para cambiar categoría (Interna)
         function setCategory(cat) {
             currentCategory = cat;
+            catLabel.textContent = `Categoría: ${cat}`;
+            catLabel.classList.add('scale-110', 'text-blue-600');
+            setTimeout(() => catLabel.classList.remove('scale-110', 'text-blue-600'), 200);
             updateCounters();
         }
 
-        // Obtener cartas disponibles según filtro
         function getAvailableCards(deck) {
             if (currentCategory === 'Todas') return deck;
-            // Para "Tecno" mapeamos a "Tecnología" si es necesario, o usamos includes
-            return deck.filter(card => card.category === currentCategory || (currentCategory === 'Tecnología' && card.category === 'Tecnología'));
+            // Lógica simple de fallback si la categoría exacta no existe en data
+            // Nota: En un app real, asegurar que todos los datos tengan categorías coincidentes
+            return deck.filter(card => card.category === currentCategory || (currentCategory === 'Tecnología' && card.category.includes('Tecn')));
         }
 
-        // Actualizar contadores visuales
         function updateCounters() {
-            const blueAvailable = getAvailableCards(deckBlue);
-            const greenAvailable = getAvailableCards(deckGreen);
+            const blueCount = getAvailableCards(deckBlue).length;
+            const greenCount = getAvailableCards(deckGreen).length;
 
-            const countBlueEl = document.querySelector('.count-2025');
-            const countGreenEl = document.querySelector('.count-2026');
-            const deckBlueEl = document.getElementById('deck-blue');
-            const deckGreenEl = document.getElementById('deck-green');
-
-            // Texto contador
-            countBlueEl.textContent = blueAvailable.length > 0 
-                ? `${currentCategory}: ${blueAvailable.length}` 
-                : "Agotado";
+            document.querySelector('.count-2025').textContent = blueCount > 0 ? `${blueCount} Disp.` : "0";
+            document.querySelector('.count-2026').textContent = greenCount > 0 ? `${greenCount} Disp.` : "0";
             
-            countGreenEl.textContent = greenAvailable.length > 0 
-                ? `${currentCategory}: ${greenAvailable.length}` 
-                : "Agotado";
-
-            // Estado visual (Deshabilitado si no hay cartas de esa categoría)
-            if (blueAvailable.length === 0) {
-                deckBlueEl.style.opacity = '0.4';
-                deckBlueEl.style.filter = 'grayscale(100%)';
-                deckBlueEl.style.cursor = 'not-allowed';
-            } else {
-                deckBlueEl.style.opacity = '1';
-                deckBlueEl.style.filter = 'none';
-                deckBlueEl.style.cursor = 'pointer';
-            }
-
-            if (greenAvailable.length === 0) {
-                deckGreenEl.style.opacity = '0.4';
-                deckGreenEl.style.filter = 'grayscale(100%)';
-                deckGreenEl.style.cursor = 'not-allowed';
-            } else {
-                deckGreenEl.style.opacity = '1';
-                deckGreenEl.style.filter = 'none';
-                deckGreenEl.style.cursor = 'pointer';
-            }
+            // Opacidad visual
+            document.getElementById('deck-blue').style.opacity = blueCount === 0 ? 0.5 : 1;
+            document.getElementById('deck-green').style.opacity = greenCount === 0 ? 0.5 : 1;
         }
 
         function drawCard(year) {
-            if(isRolling) return; // No permitir sacar cartas mientras gira el dado
+            if(isRolling) return;
 
-            let sourceDeck = year === '2025' ? deckBlue : deckGreen;
-            let availableCards = getAvailableCards(sourceDeck);
+            const sourceDeck = year === '2025' ? deckBlue : deckGreen;
+            const available = getAvailableCards(sourceDeck);
 
-            if (availableCards.length === 0) {
-                // Mensaje amigable si no hay cartas
-                const msg = currentCategory === 'Todas' 
-                    ? `¡Ya has visto todas las cartas de ${year}!` 
-                    : `No quedan cartas de ${currentCategory} en ${year}. ¡Tira el dado otra vez!`;
-                alert(msg);
+            if (available.length === 0) {
+                alert("No quedan cartas de esta categoría. ¡Tira el dado otra vez!");
                 return;
             }
 
-            // Elegir carta aleatoria de las DISPONIBLES
-            const randomIndex = Math.floor(Math.random() * availableCards.length);
-            const selectedCard = availableCards[randomIndex];
+            const randIndex = Math.floor(Math.random() * available.length);
+            const card = available[randIndex];
+            
+            // Remover del mazo original
+            const realIndex = sourceDeck.indexOf(card);
+            if (realIndex > -1) sourceDeck.splice(realIndex, 1);
 
-            // Encontrar el índice original en el mazo principal para eliminarla
-            const originalIndex = sourceDeck.indexOf(selectedCard);
-            if (originalIndex > -1) {
-                sourceDeck.splice(originalIndex, 1);
-            }
-
-            // Renderizar
-            renderCard(selectedCard, year);
+            showCardModal(card, year);
             updateCounters();
         }
 
-        function renderCard(data, year) {
-            const cardYear = document.getElementById('card-year');
-            const cardTag = document.getElementById('card-tag');
-            const cardIcon = document.getElementById('card-icon-container');
-            const cardTitle = document.getElementById('card-title');
-            const cardDesc = document.getElementById('card-desc');
-            const cardLink = document.getElementById('card-link');
-            
-            // Colores por año
+        function showCardModal(card, year) {
             const is2025 = year === '2025';
-            const yearColor = is2025 ? 'text-blue-600' : 'text-emerald-600';
             
-            // Configurar contenido
-            cardYear.textContent = `AÑO ${year}`;
-            cardTag.textContent = data.category;
-            cardTag.className = `text-xs font-bold uppercase tracking-wider ${yearColor}`;
+            // Bind Data
+            document.getElementById('card-year').textContent = `AÑO ${year}`;
+            document.getElementById('card-tag').textContent = card.category;
             
-            cardIcon.innerHTML = data.icon || '📰';
+            // Colors
+            const tagEl = document.getElementById('card-tag');
+            const linkEl = document.getElementById('card-link');
             
-            // Reset color del borde superior
-            activeCard.style.color = is2025 ? '#2563eb' : '#059669';
+            if (is2025) {
+                tagEl.className = "inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600";
+                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide";
+            } else {
+                tagEl.className = "inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600";
+                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-emerald-600 uppercase tracking-wide";
+            }
 
-            cardTitle.textContent = data.title;
-            cardDesc.textContent = data.desc;
-            
-            // Mostrar Overlay
+            document.getElementById('card-icon-container').textContent = card.icon;
+            document.getElementById('card-title').textContent = card.title;
+            document.getElementById('card-desc').textContent = card.desc;
+
+            // Show
             overlay.classList.remove('hidden');
             setTimeout(() => {
                 overlay.classList.remove('opacity-0');
+                activeCard.classList.remove('hidden');
+                activeCard.classList.add('card-reveal');
             }, 10);
-            
-            // Mostrar carta
-            activeCard.classList.remove('hidden');
-            activeCard.classList.add('card-reveal');
         }
 
         function closeCard() {
@@ -485,16 +410,23 @@
                 overlay.classList.add('hidden');
                 activeCard.classList.add('hidden');
                 activeCard.classList.remove('card-reveal');
-            }, 300);
+            }, 200);
         }
 
         overlay.addEventListener('click', (e) => {
             if (e.target === overlay) closeCard();
         });
 
-        // Inicializar
+        // Init
         updateCounters();
+        
+        // Mobile Height Fix (Safari toolbar)
+        window.addEventListener('resize', () => {
+            let vh = window.innerHeight * 0.01;
+            document.documentElement.style.setProperty('--vh', `${vh}px`);
+        });
 
     </script>
 </body>
 </html>
+
