@@ -16,88 +16,24 @@
             font-family: 'Inter', sans-serif;
         }
 
-        /* --- DADO 3D (Responsive) --- */
-        .scene {
-            perspective: 600px;
-            cursor: pointer;
-            /* Móvil: más pequeño */
-            width: 60px;
-            height: 60px;
+        /* Ocultar scrollbar pero permitir funcionalidad */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
         }
-
-        /* Desktop: tamaño original */
-        @media (min-width: 768px) {
-            .scene { width: 100px; height: 100px; }
-        }
-
-        .cube {
-            width: 100%;
-            height: 100%;
-            position: relative;
-            transform-style: preserve-3d;
-            transform: translateZ(-30px); /* Ajuste Z para móvil */
-            transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
-        }
-        @media (min-width: 768px) {
-            .cube { transform: translateZ(-50px); }
-        }
-
-        .cube.rolling { animation: spin 0.5s linear infinite; }
-
-        .cube__face {
-            position: absolute;
-            width: 100%; /* Ajuste fluido */
-            height: 100%;
-            border: 2px solid #1e293b;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            color: #1e293b;
-            text-transform: uppercase;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
-            border-radius: 8px;
-            font-size: 8px; /* Texto más pequeño en móvil */
-        }
-        
-        @media (min-width: 768px) {
-            .cube__face { font-size: 12px; }
-        }
-
-        /* Posiciones dinámicas según el tamaño del padre */
-        .cube__face--front  { transform: rotateY(  0deg) translateZ(30px); }
-        .cube__face--right  { transform: rotateY( 90deg) translateZ(30px); }
-        .cube__face--back   { transform: rotateY(180deg) translateZ(30px); }
-        .cube__face--left   { transform: rotateY(-90deg) translateZ(30px); }
-        .cube__face--top    { transform: rotateX( 90deg) translateZ(30px); }
-        .cube__face--bottom { transform: rotateX(-90deg) translateZ(30px); }
-
-        @media (min-width: 768px) {
-            .cube__face--front  { transform: rotateY(  0deg) translateZ(50px); }
-            .cube__face--right  { transform: rotateY( 90deg) translateZ(50px); }
-            .cube__face--back   { transform: rotateY(180deg) translateZ(50px); }
-            .cube__face--left   { transform: rotateY(-90deg) translateZ(50px); }
-            .cube__face--top    { transform: rotateX( 90deg) translateZ(50px); }
-            .cube__face--bottom { transform: rotateX(-90deg) translateZ(50px); }
-        }
-
-        @keyframes spin {
-            0% { transform: rotateX(0deg) rotateY(0deg); }
-            100% { transform: rotateX(360deg) rotateY(360deg); }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
         }
 
         /* --- CARTAS (Mazos Compactos) --- */
         .card-stack {
             transition: transform 0.2s ease;
             position: relative;
-            /* Sombra sutil */
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
         }
         
-        .card-stack:active { transform: scale(0.95); } /* Feedback táctil */
+        .card-stack:active { transform: scale(0.95); } 
 
-        /* Capas de cartas */
         .card-stack::before {
             content: ''; position: absolute; top: 4px; left: 4px; right: -4px; bottom: -4px;
             border-radius: inherit; z-index: -1; opacity: 0.6;
@@ -122,65 +58,70 @@
 
         .card-reveal { animation: zoomIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
         @keyframes zoomIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+
+        /* Botones de Categoría */
+        .cat-btn {
+            white-space: nowrap;
+            transition: all 0.2s;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .cat-btn.active {
+            background-color: #1e293b;
+            color: white;
+            border-color: #1e293b;
+            font-weight: 600;
+        }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 flex flex-col h-full w-full">
 
     <!-- Header Compacto -->
-    <header class="flex-none pt-4 pb-2 px-6 flex justify-between items-center z-20">
+    <header class="flex-none pt-6 pb-2 px-6 flex justify-between items-center z-20">
         <div>
             <h1 class="text-2xl font-black text-slate-900 leading-none">Anuario <span class="text-blue-600">2025</span></h1>
-            <p class="text-[10px] text-slate-400 font-mono mt-1 uppercase tracking-widest">Toca el dado &bull; Elige una carta</p>
+            <p class="text-[10px] text-slate-400 font-mono mt-1 uppercase tracking-widest">Elige categoría &bull; Elige Mazo</p>
         </div>
         
-        <!-- Botón de Ayuda (Sustituye al instructivo largo) -->
         <button onclick="toggleHelp()" class="w-8 h-8 rounded-full border border-slate-200 text-slate-400 font-bold text-sm flex items-center justify-center hover:bg-white hover:shadow-sm">
             ?
         </button>
     </header>
 
-    <!-- Área Central (Dado) -->
-    <div class="flex-none py-2 flex flex-col items-center justify-center z-10 relative">
-        <div class="scene mb-2" onclick="rollDice()">
-            <div class="cube" id="categoryCube">
-                <div class="cube__face cube__face--front">Todas</div>
-                <div class="cube__face cube__face--back">Tecno</div>
-                <div class="cube__face cube__face--right">Sociedad</div>
-                <div class="cube__face cube__face--left">Economía</div>
-                <div class="cube__face cube__face--top">Política</div>
-                <div class="cube__face cube__face--bottom">Deportes</div>
-            </div>
-        </div>
-        <div id="category-label" class="text-[10px] font-bold uppercase tracking-widest text-slate-500 bg-white/50 px-3 py-1 rounded-full backdrop-blur-sm transition-all">
-            Categoría: Todas
+    <!-- Barra de Categorías (Scroll Horizontal) -->
+    <div class="flex-none py-3 w-full border-b border-slate-100 bg-white/50 backdrop-blur-sm z-10">
+        <div class="flex overflow-x-auto no-scrollbar px-6 gap-2 snap-x">
+            <button onclick="setCategory(this, 'Todas')" class="cat-btn active snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Todas</button>
+            <button onclick="setCategory(this, 'Tecnología')" class="cat-btn snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Tecnología</button>
+            <button onclick="setCategory(this, 'Sociedad')" class="cat-btn snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Sociedad</button>
+            <button onclick="setCategory(this, 'Economía')" class="cat-btn snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Economía</button>
+            <button onclick="setCategory(this, 'Política')" class="cat-btn snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Política</button>
+            <button onclick="setCategory(this, 'Deportes')" class="cat-btn snap-start px-4 py-1.5 rounded-full text-xs border border-slate-200 text-slate-500 bg-white">Deportes</button>
         </div>
     </div>
 
     <!-- Área Principal (Mazos Lado a Lado) -->
-    <main class="flex-1 flex items-center justify-center gap-4 px-4 pb-6 w-full max-w-4xl mx-auto">
+    <main class="flex-1 flex items-center justify-center gap-4 px-4 pb-6 w-full max-w-4xl mx-auto overflow-hidden">
         
         <!-- Mazo Pasado -->
-        <div class="flex-1 h-full max-h-[60vh] flex flex-col">
-            <div id="deck-blue" onclick="drawCard('2025')" class="card-stack stack-blue flex-1 w-full rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
-                <div class="w-8 h-8 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
-                    <svg class="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+        <div class="flex-1 h-full max-h-[65vh] flex flex-col justify-center">
+            <div id="deck-blue" onclick="drawCard('2025')" class="card-stack stack-blue w-full h-full max-h-[400px] rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full bg-white/20 flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
-                <span class="text-sm md:text-xl font-bold tracking-tight">PASADO</span>
-                <span class="text-[10px] opacity-75 mt-1 count-2025">15 Cartas</span>
+                <span class="text-base md:text-xl font-bold tracking-tight text-center">Hitos del 2025</span>
+                <span class="text-[10px] opacity-75 mt-1 count-2025 uppercase tracking-wider font-semibold">15 Cartas</span>
             </div>
-            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium tracking-wide">AÑO 2025</p>
         </div>
 
         <!-- Mazo Futuro -->
-        <div class="flex-1 h-full max-h-[60vh] flex flex-col">
-            <div id="deck-green" onclick="drawCard('2026')" class="card-stack stack-green flex-1 w-full rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
-                <div class="w-8 h-8 md:w-12 md:h-12 rounded-full bg-white/20 flex items-center justify-center mb-2">
-                    <svg class="w-4 h-4 md:w-6 md:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+        <div class="flex-1 h-full max-h-[65vh] flex flex-col justify-center">
+            <div id="deck-green" onclick="drawCard('2026')" class="card-stack stack-green w-full h-full max-h-[400px] rounded-xl flex flex-col items-center justify-center text-white p-4 relative cursor-pointer active:scale-95 transition-all">
+                <div class="w-10 h-10 md:w-14 md:h-14 rounded-full bg-white/20 flex items-center justify-center mb-3">
+                    <svg class="w-5 h-5 md:w-7 md:h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                 </div>
-                <span class="text-sm md:text-xl font-bold tracking-tight">FUTURO</span>
-                <span class="text-[10px] opacity-75 mt-1 count-2026">15 Cartas</span>
+                <span class="text-base md:text-xl font-bold tracking-tight text-center">Desafíos de 2026</span>
+                <span class="text-[10px] opacity-75 mt-1 count-2026 uppercase tracking-wider font-semibold">15 Cartas</span>
             </div>
-            <p class="text-center text-[10px] text-slate-400 mt-2 font-medium tracking-wide">AÑO 2026</p>
         </div>
 
     </main>
@@ -189,10 +130,10 @@
     <div id="help-modal" class="fixed inset-0 bg-slate-900/80 z-50 hidden flex items-center justify-center p-6 backdrop-blur-sm" onclick="toggleHelp()">
         <div class="bg-white rounded-2xl p-6 max-w-xs text-center shadow-2xl">
             <h3 class="font-bold text-lg mb-2">¿Cómo jugar?</h3>
-            <ol class="text-left text-sm text-slate-600 space-y-2 mb-4 list-decimal pl-4">
-                <li>Toca el <strong>Dado</strong> para sortear una categoría (Tecnología, Deportes, etc).</li>
-                <li>Elige el mazo <strong>Azul</strong> para ver qué pasó en 2025.</li>
-                <li>Elige el mazo <strong>Verde</strong> para ver predicciones de 2026.</li>
+            <ol class="text-left text-xs text-slate-600 space-y-2 mb-4 list-decimal pl-4 leading-relaxed">
+                <li>Desliza la barra superior y selecciona una <strong>Categoría</strong>.</li>
+                <li>Toca el mazo <strong>Azul</strong> para ver eventos de 2025.</li>
+                <li>Toca el mazo <strong>Verde</strong> para ver predicciones de 2026.</li>
             </ol>
             <button class="bg-slate-900 text-white px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest">¡Entendido!</button>
         </div>
@@ -201,9 +142,9 @@
     <!-- Overlay de Carta (Full Screen en Móvil) -->
     <div id="card-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-40 hidden flex items-center justify-center p-4 transition-opacity duration-200 opacity-0">
         
-        <div id="active-card" class="trading-card w-full max-w-sm bg-white relative flex flex-col hidden">
+        <div id="active-card" class="trading-card w-full max-w-sm bg-white relative flex flex-col hidden shadow-2xl">
             <!-- Botón Cerrar Flotante -->
-            <button onclick="closeCard()" class="absolute top-3 right-3 p-2 bg-slate-100 rounded-full hover:bg-slate-200 z-10">
+            <button onclick="closeCard()" class="absolute top-3 right-3 p-2 bg-slate-100 rounded-full hover:bg-slate-200 z-10 transition-colors">
                 <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
@@ -215,13 +156,13 @@
 
             <!-- Contenido -->
             <div class="p-6 text-center flex-1 flex flex-col justify-center items-center">
-                <div id="card-icon-container" class="text-4xl mb-4 grayscale hover:grayscale-0 transition-all duration-500 transform hover:scale-110">🤖</div>
+                <div id="card-icon-container" class="text-5xl mb-6 grayscale hover:grayscale-0 transition-all duration-500 transform hover:scale-110 cursor-default">🤖</div>
                 
                 <h2 id="card-title" class="text-xl md:text-2xl font-black text-slate-900 leading-tight mb-4">
                     Título Carta
                 </h2>
                 
-                <div class="w-16 h-1 bg-slate-100 mb-4 rounded-full"></div>
+                <div class="w-12 h-1 bg-slate-100 mb-5 rounded-full"></div>
 
                 <p id="card-desc" class="text-slate-600 text-sm leading-relaxed font-medium">
                     Descripción breve.
@@ -230,7 +171,7 @@
 
             <!-- Footer -->
             <div class="bg-slate-50 p-4 border-t border-slate-100 text-center">
-                <a href="#" id="card-link" class="inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide">
+                <a href="#" id="card-link" class="inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide transition-colors">
                     Leer más
                     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
                 </a>
@@ -280,61 +221,34 @@
         let currentCategory = 'Todas';
         let deckBlue = [...data2025];
         let deckGreen = [...data2026];
-        let isRolling = false;
 
         // UI Elements
-        const cube = document.getElementById('categoryCube');
-        const catLabel = document.getElementById('category-label');
         const overlay = document.getElementById('card-overlay');
         const activeCard = document.getElementById('active-card');
         const helpModal = document.getElementById('help-modal');
-
-        const dieFaces = [
-            { category: 'Todas',      rotation: 'rotateX(0deg) rotateY(0deg)' },
-            { category: 'Tecnología', rotation: 'rotateX(0deg) rotateY(-180deg)' },
-            { category: 'Sociedad',   rotation: 'rotateX(0deg) rotateY(-90deg)' },
-            { category: 'Economía',   rotation: 'rotateX(0deg) rotateY(90deg)' },
-            { category: 'Política',   rotation: 'rotateX(-90deg) rotateY(0deg)' },
-            { category: 'Deportes',   rotation: 'rotateX(90deg) rotateY(0deg)' }
-        ];
+        const buttons = document.querySelectorAll('.cat-btn');
 
         function toggleHelp() {
             helpModal.classList.toggle('hidden');
         }
 
-        function rollDice() {
-            if (isRolling) return;
-            isRolling = true;
-            catLabel.textContent = "Lanzando...";
-            cube.classList.add('rolling');
-
-            // Simular resultado
-            const randomIndex = Math.floor(Math.random() * dieFaces.length);
-            const result = dieFaces[randomIndex];
-
-            setTimeout(() => {
-                cube.classList.remove('rolling');
-                cube.style.transform = result.rotation;
-                
-                setTimeout(() => {
-                    setCategory(result.category);
-                    isRolling = false;
-                }, 600);
-            }, 800);
-        }
-
-        function setCategory(cat) {
+        function setCategory(btnElement, cat) {
             currentCategory = cat;
-            catLabel.textContent = `Categoría: ${cat}`;
-            catLabel.classList.add('scale-110', 'text-blue-600');
-            setTimeout(() => catLabel.classList.remove('scale-110', 'text-blue-600'), 200);
+            
+            // UI Update
+            buttons.forEach(btn => {
+                btn.classList.remove('active', 'bg-slate-800', 'text-white', 'border-slate-800');
+                btn.classList.add('bg-white', 'text-slate-500', 'border-slate-200');
+            });
+            
+            btnElement.classList.remove('bg-white', 'text-slate-500', 'border-slate-200');
+            btnElement.classList.add('active', 'bg-slate-800', 'text-white', 'border-slate-800');
+
             updateCounters();
         }
 
         function getAvailableCards(deck) {
             if (currentCategory === 'Todas') return deck;
-            // Lógica simple de fallback si la categoría exacta no existe en data
-            // Nota: En un app real, asegurar que todos los datos tengan categorías coincidentes
             return deck.filter(card => card.category === currentCategory || (currentCategory === 'Tecnología' && card.category.includes('Tecn')));
         }
 
@@ -342,22 +256,32 @@
             const blueCount = getAvailableCards(deckBlue).length;
             const greenCount = getAvailableCards(deckGreen).length;
 
-            document.querySelector('.count-2025').textContent = blueCount > 0 ? `${blueCount} Disp.` : "0";
-            document.querySelector('.count-2026').textContent = greenCount > 0 ? `${greenCount} Disp.` : "0";
+            document.querySelector('.count-2025').textContent = blueCount > 0 ? `${blueCount} CARTAS` : "AGOTADO";
+            document.querySelector('.count-2026').textContent = greenCount > 0 ? `${greenCount} CARTAS` : "AGOTADO";
             
             // Opacidad visual
-            document.getElementById('deck-blue').style.opacity = blueCount === 0 ? 0.5 : 1;
-            document.getElementById('deck-green').style.opacity = greenCount === 0 ? 0.5 : 1;
+            const deckBlueEl = document.getElementById('deck-blue');
+            const deckGreenEl = document.getElementById('deck-green');
+            
+            deckBlueEl.style.opacity = blueCount === 0 ? 0.4 : 1;
+            deckBlueEl.style.filter = blueCount === 0 ? 'grayscale(100%)' : 'none';
+            
+            deckGreenEl.style.opacity = greenCount === 0 ? 0.4 : 1;
+            deckGreenEl.style.filter = greenCount === 0 ? 'grayscale(100%)' : 'none';
         }
 
         function drawCard(year) {
-            if(isRolling) return;
-
             const sourceDeck = year === '2025' ? deckBlue : deckGreen;
             const available = getAvailableCards(sourceDeck);
 
             if (available.length === 0) {
-                alert("No quedan cartas de esta categoría. ¡Tira el dado otra vez!");
+                // Pequeño shake effect si está vacío
+                const deckId = year === '2025' ? 'deck-blue' : 'deck-green';
+                const el = document.getElementById(deckId);
+                el.style.transform = "translateX(5px)";
+                setTimeout(() => el.style.transform = "translateX(0)", 100);
+                setTimeout(() => el.style.transform = "translateX(-5px)", 200);
+                setTimeout(() => el.style.transform = "translateX(0)", 300);
                 return;
             }
 
@@ -385,10 +309,10 @@
             
             if (is2025) {
                 tagEl.className = "inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-600";
-                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide";
+                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-blue-600 uppercase tracking-wide transition-colors";
             } else {
                 tagEl.className = "inline-block px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-50 text-emerald-600";
-                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-emerald-600 uppercase tracking-wide";
+                linkEl.className = "inline-flex items-center gap-2 text-xs font-bold text-slate-900 hover:text-emerald-600 uppercase tracking-wide transition-colors";
             }
 
             document.getElementById('card-icon-container').textContent = card.icon;
@@ -419,14 +343,7 @@
 
         // Init
         updateCounters();
-        
-        // Mobile Height Fix (Safari toolbar)
-        window.addEventListener('resize', () => {
-            let vh = window.innerHeight * 0.01;
-            document.documentElement.style.setProperty('--vh', `${vh}px`);
-        });
 
     </script>
 </body>
 </html>
-
